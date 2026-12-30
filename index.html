@@ -242,6 +242,9 @@
   .mistake h4{color:var(--ember-lt);margin-top:0;}
 
   footer{max-width:1120px;margin:0 auto;padding:2.5rem 2rem 4rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.8rem;font-family:var(--font-mono);}
+  .cols-main-aside>*,.cols-2>*,.cheat-grid>*{min-width:0}
+  .code-block pre{overflow-x:auto}
+  .marginalia code,.mistake code,p code{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -254,11 +257,11 @@
       <div class="badge-text">AI Learning Series · Guide 26<br><strong>The Foundry</strong> — A Claude Models Field Guide</div>
     </div>
     <h1>How Claude Gets <em>Made</em>. And Which One To Use.</h1>
-    <p class="masthead-sub">Every Claude model is forged, tested, and shipped through the same pipeline — and every model is a different trade-off between speed, cost, and depth of thought. This guide opens both: the foundry behind the scenes, and the decision tree in front of you.</p>
+    <p class="masthead-sub">Every Claude model is built, tested and shipped through a pipeline. Each one trades speed, cost and depth of thought. This guide shows both: the workshop behind the scenes, and the choice in front of you.</p>
     <div class="masthead-meta">
-      <span>Current lineup<b>Fable 5 · Opus 5 · Sonnet 5 · Haiku 4.5</b></span>
-      <span>Last verified<b>July 2026</b></span>
-      <span>Covers<b>Effort · Thinking · Selection</b></span>
+      <span>Current lineup<b>Fable 5.2 · Opus 5.6 · Sonnet 5.6 · Haiku 5.5</b></span>
+      <span>Last checked<b>December 2026</b></span>
+      <span>Covers<b>Effort · Thinking · Choosing</b></span>
     </div>
   </div>
 </header>
@@ -276,690 +279,250 @@
 
 <div class="main">
 
-<!-- ═══════════════════════ TAB 01: START HERE ═══════════════════════ -->
 <section class="tab-panel active" id="tab-start">
-  <div class="section-hdr">
-    <div class="sec-num">01</div>
-    <div class="section-hdr-text">
-      <h2>What "A Model" Actually Is</h2>
-      <p>Before picking one, it helps to know what you're picking between.</p>
-    </div>
-  </div>
-
-  <p class="lede">A Claude model isn't a program with rules written into it. It's a very large mathematical object — billions of numbers, called <strong>weights</strong> — that was adjusted, very gradually, until it got good at predicting text. Everything else — the personality, the reasoning, the refusals — is a consequence of how those weights were shaped. This guide is about how that shaping happens, and about the fact that Anthropic ships several different-sized versions of it, each suited to a different job.</p>
-
+  <div class="section-hdr"><div class="sec-num">01</div><div class="section-hdr-text"><h2>What "A Model" Actually Is</h2><p>Before you pick one, know what you are picking.</p></div></div>
+  <p class="lede">A Claude model is not a program full of written rules. It is a huge pile of numbers, called <strong>weights</strong>. Training nudged those numbers, bit by bit, until the model got good at its job. Anthropic ships several sizes of it.</p>
   <div class="cols-main-aside">
     <div>
       <h3 class="ruled">The Library Analogy</h3>
-      <p>Imagine someone who has read a huge fraction of every book, article, and codebase ever written, but was never told which facts were true and which opinions were popular. They absorbed <em>patterns</em> — how sentences tend to continue, how arguments tend to build, how code tends to be structured — without absorbing a database of verified facts.</p>
-      <p>That's roughly what pretraining gives you: a system that is extraordinarily good at continuing patterns, but has no built-in sense of manners, safety, or what a "helpful assistant" should sound like. Everything that makes Claude feel like Claude — polite, careful, willing to say "I'm not sure" — is added afterward, in a separate stage. Tab 02 walks through exactly how.</p>
-      <h3 class="ruled">Why Anthropic Ships Four Models, Not One</h3>
-      <p>A single, maximally capable model would be wasteful for 90% of what people ask it to do. Classifying a support ticket doesn't need the same machinery as debugging a race condition in distributed code. Anthropic instead trains a <strong>family</strong>: several models at different sizes and depths of reasoning, sharing the same training pipeline and values but tuned for different points on the speed-versus-depth curve.</p>
-      <p>Picking the right one — and then tuning how hard it thinks with <strong>effort</strong> and <strong>thinking</strong> — is usually a bigger lever on quality, latency, and your bill than any prompt trick. That's the practical heart of this guide.</p>
+      <p>Picture someone who has read a huge share of all books and code. Nobody told them which parts were true. They learned <em>patterns</em>: how sentences continue and how arguments build.</p>
+      <p>That is what the first training stage gives you. It is very good at continuing text. It does not yet know how to be a helpful, careful assistant. That comes later. Tab 02 shows how.</p>
+      <h3 class="ruled">Why Four Models, Not One</h3>
+      <p>Sorting a support ticket does not need the same power as hunting a deep bug. One giant model for everything would waste money and time.</p>
+      <p>So there is a <strong>family</strong>. You pick a model. Then you set <strong>effort</strong>, which is how hard it works. Those two choices matter more than clever prompt tricks.</p>
     </div>
     <div>
-      <div class="marginalia">
-        <div class="marginalia-label">A note on honesty</div>
-        Anthropic doesn't publish the exact training recipe — the data mixture, architecture details, and reward model internals are proprietary. What's public, and what this guide draws from, is the publicly documented <em>process</em>: pretraining, fine-tuning, Constitutional AI, red-teaming, and the Responsible Scaling Policy that gates release. That's enough to understand what's actually happening, even without the trade secrets.
-      </div>
-      <div class="marginalia steel">
-        <div class="marginalia-label">Who this guide is for</div>
-        Anyone choosing between Claude models in the API, in Claude Code, or in claude.ai — and anyone curious what "training a model" really involves, beyond the marketing language.
-      </div>
+      <div class="marginalia"><div class="marginalia-label">A note on honesty</div>Anthropic does not publish its full training recipe. This guide describes the public outline only.</div>
+      <div class="marginalia steel"><div class="marginalia-label">Who this is for</div>Anyone choosing a Claude model in the API, Claude Code or the Claude app.</div>
     </div>
   </div>
-
-  <h3 class="ruled">The Lineup, At a Glance</h3>
-  <p>Four models are generally available as of July 2026. A fifth, Mythos 5, exists but is invite-only. Full specs are in Tab 03 — this is the one-paragraph version of each.</p>
+  <h3 class="ruled">The Lineup At A Glance</h3>
+  <p>These are the four main models in December 2026. Prices are in US dollars per million tokens (MTok), input then output. A <strong>token</strong> is a small chunk of text, often part of a word.</p>
   <div class="model-grid">
-    <div class="model-col tier-fable">
-      <div class="model-col-hdr"><div class="model-tier" style="color:var(--ember-lt);">Highest capability</div><div class="model-name">Fable 5</div><div class="model-price">$10 / $50 per MTok</div></div>
-      <p style="font-size:.83rem;margin:0;">For the hardest reasoning and the longest-running agents. Always thinking, never fully "off."</p>
-    </div>
-    <div class="model-col tier-opus">
-      <div class="model-col-hdr"><div class="model-tier" style="color:var(--copper-lt);">Frontier coding</div><div class="model-name">Opus 5</div><div class="model-price">$5 / $25 per MTok</div></div>
-      <p style="font-size:.83rem;margin:0;">Complex agentic coding, enterprise work, multi-hour autonomous tasks.</p>
-    </div>
-    <div class="model-col tier-sonnet">
-      <div class="model-col-hdr"><div class="model-tier" style="color:var(--steel-lt);">Best balance</div><div class="model-name">Sonnet 5</div><div class="model-price">$3 / $15 per MTok</div></div>
-      <p style="font-size:.83rem;margin:0;">Speed and intelligence together. The default workhorse for most tasks.</p>
-    </div>
-    <div class="model-col">
-      <div class="model-col-hdr"><div class="model-tier" style="color:var(--moss);">Fastest</div><div class="model-name">Haiku 4.5</div><div class="model-price">$1 / $5 per MTok</div></div>
-      <p style="font-size:.83rem;margin:0;">Near-frontier intelligence at the lowest latency and cost. High volume's best friend.</p>
-    </div>
+    <div class="model-col tier-fable"><div class="model-col-hdr"><div class="model-tier" style="color:var(--ember-lt);">Deepest reasoning</div><div class="model-name">Fable 5.2</div><div class="model-price">$8 / $40 per MTok</div></div><p style="font-size:.83rem;margin:0;">The hardest problems and very long agent runs. Thinking is always on.</p></div>
+    <div class="model-col tier-opus"><div class="model-col-hdr"><div class="model-tier" style="color:var(--copper-lt);">Start here</div><div class="model-name">Opus 5.6</div><div class="model-price">$4 / $20 per MTok</div></div><p style="font-size:.83rem;margin:0;">Anthropic's suggested first choice for most work. Strong at long coding and office tasks.</p></div>
+    <div class="model-col tier-sonnet"><div class="model-col-hdr"><div class="model-tier" style="color:var(--steel-lt);">Speed + brains</div><div class="model-name">Sonnet 5.6</div><div class="model-price">$2 / $10 per MTok</div></div><p style="font-size:.83rem;margin:0;">Fast and capable. A great everyday worker at half the Opus price.</p></div>
+    <div class="model-col"><div class="model-col-hdr"><div class="model-tier" style="color:var(--moss);">Fastest</div><div class="model-name">Haiku 5.5</div><div class="model-price">from $0.10 / $0.50</div></div><p style="font-size:.83rem;margin:0;">For high volume: sorting, pulling out data, routing. Very cheap.</p></div>
   </div>
-
 </section>
 
-<!-- ═══════════════════════ TAB 02: HOW IT'S MADE ═══════════════════════ -->
 <section class="tab-panel" id="tab-forge">
-  <div class="section-hdr">
-    <div class="sec-num">02</div>
-    <div class="section-hdr-text">
-      <h2>What Actually Happens, Behind the Scenes</h2>
-      <p>Six stages turn raw text into a model you can trust with real work — and turn one version into the next.</p>
-    </div>
-  </div>
-
-  <p class="lede">"Training a model" is not one event. It's a pipeline with distinct stages, each doing a different job. Skip a stage and you either get a model that can't follow instructions, or one that follows them too literally, or one nobody has checked for danger yet. Here is the sequence, in the order Anthropic and most frontier labs actually run it.</p>
-
+  <div class="section-hdr"><div class="sec-num">02</div><div class="section-hdr-text"><h2>Behind The Scenes</h2><p>Six stages turn raw text into a model you can use.</p></div></div>
+  <p class="lede">"Training a model" is not one event. It is a pipeline. Each stage does a different job. This is the simple, public version.</p>
   <div class="rail">
-    <div class="rail-step" data-n="1">
-      <h4>Pretraining — Learning the Shape of Language</h4>
-      <p>The model starts as random noise: billions of weights set to meaningless values. It's shown enormous amounts of text — filtered web pages, licensed and public datasets, code, and other sources — and given one repetitive task, over and over, trillions of times: <strong>predict the next word.</strong> Get it right, the connections that led to the right answer are strengthened slightly. Get it wrong, they're weakened. Repeated at a scale of months on thousands of specialized chips, this single simple task is what produces grammar, world knowledge, reasoning patterns, and coding ability — none of which were explicitly programmed in.</p>
-      <p>The output of this stage is called a <strong>base model</strong>. It's fluent, but not useful in the way a chat assistant is useful — it doesn't know it's supposed to answer questions helpfully. Left alone, a base model will just as happily continue your question with more questions, because that's a pattern it saw in training data too.</p>
-    </div>
-
-    <div class="rail-step" data-n="2">
-      <h4>Fine-Tuning — Teaching It To Be an Assistant</h4>
-      <p>Next, the base model is shown many curated examples of the behavior Anthropic actually wants: a question paired with a genuinely helpful, well-structured answer. This supervised stage nudges the model from "predicts plausible next text" toward "responds like a helpful assistant would." This is also where a model picks up task-specific skills like following formatting instructions, using tools, and reading long documents purposefully rather than just continuing them.</p>
-    </div>
-
-    <div class="rail-step" data-n="3">
-      <h4>Constitutional AI &amp; RLHF — Teaching It Judgment</h4>
-      <p>Fine-tuning teaches format. It doesn't teach judgment calls — what's genuinely harmful advice versus edgy-but-fine, what's a reasonable refusal versus overcautious, how to weigh honesty against tact. For that, Anthropic uses a technique it pioneered called <strong>Constitutional AI</strong>.</p>
-      <p>Instead of relying purely on armies of human raters to label "which answer is better" (traditional RLHF — Reinforcement Learning from Human Feedback), Anthropic gives the model a written <strong>constitution</strong>: a set of principles in plain language, drawing on sources like the UN Declaration of Human Rights and Anthropic's own usage policies. The model is then asked to critique its own draft answers against those principles, and to revise them. Pairs of answers are ranked against the constitution, and that preference data trains a <strong>reward model</strong> — a second system whose only job is to score how good a response is. The original model is then adjusted, via reinforcement learning, to produce responses the reward model scores highly.</p>
-      <p>The reason this matters practically: it lets Anthropic scale up "teaching the model values" without needing a human to manually label every single example, while still keeping a clear, inspectable written document of what the model is being pushed toward.</p>
-    </div>
-
-    <div class="rail-step" data-n="4">
-      <h4>Red-Teaming &amp; Safety Evaluations</h4>
-      <p>Before a model is anywhere near a release candidate, it's deliberately attacked. Internal and external red teams try to make it produce harmful content, leak dangerous technical information, get manipulated into ignoring its instructions, or behave deceptively. Specialized evaluations probe for concrete risk categories — chemical, biological, radiological, and nuclear (CBRN) weapons assistance, cyberoffense capability, and persuasion at scale — alongside more mundane checks like bias, factual accuracy, and coding reliability benchmarks.</p>
-      <p>This stage isn't a one-time gate. It runs continuously as the model changes, because a fix for one failure mode can accidentally introduce another.</p>
-    </div>
-
-    <div class="rail-step" data-n="5">
-      <h4>The Responsible Scaling Policy — The Release Gate</h4>
-      <p>Anthropic publishes a framework called the <strong>Responsible Scaling Policy (RSP)</strong>, which defines <strong>AI Safety Levels (ASL)</strong> — loosely modeled on biosafety levels used for handling dangerous pathogens. ASL-1 covers systems with no meaningful catastrophic risk. ASL-2 is where today's frontier models, including Claude, currently sit: they show early hints of dangerous capability (like being able to discuss weapons-relevant science) but not at a level beyond what a search engine or textbook already offers. ASL-3 and above require substantially stricter safeguards, triggered only if evaluations show a model has crossed a meaningfully higher risk threshold.</p>
-      <p>Before release, Anthropic compiles <strong>Capability Reports</strong> and <strong>Safeguard Reports</strong> — documented evidence of what the model can do and what protections are in place — so the decision to ship isn't made on vibes. This is also why some launches are staged rather than simultaneous: Claude Mythos 5, for example, ships without certain safety classifiers and only to vetted partners under Project Glasswing, precisely because removing those classifiers changes its risk profile.</p>
-    </div>
-
-    <div class="rail-step" data-n="6">
-      <h4>Shipping, Versioning, and Watching What Happens Next</h4>
-      <p>A released model gets a <strong>model card</strong> — a public document of its evaluated capabilities and limitations — and a pinned model ID. This pinning matters: <code>claude-opus-5</code> or a dated ID like <code>claude-haiku-4-5-20251001</code> always points to the exact same weights. Anthropic doesn't silently swap the model behind a name you're already relying on in production; if behavior needs to change, that's a new, separately named release. Even post-launch, usage patterns and reported issues feed back into the next training cycle — which is why "an update" is really a new model going through this entire six-stage pipeline again, not a patch applied to the old one.</p>
-      <p>Older versions eventually reach end-of-life on a published deprecation schedule, giving developers time to migrate rather than being cut off without warning.</p>
-    </div>
+    <div class="rail-step" data-n="1"><h4>Pretraining: Learning Language</h4><p>The model starts as random numbers. It reads enormous amounts of text and code. It plays one game again and again: <strong>guess the next token.</strong> Each miss nudges the weights. Out of this come grammar, facts and reasoning habits.</p><p>The result is a <strong>base model</strong>. It is fluent but not yet helpful. Ask it a question and it might reply with more questions.</p></div>
+    <div class="rail-step" data-n="2"><h4>Fine-Tuning: Becoming An Assistant</h4><p>Next it learns from examples of good behaviour. It practises following instructions, using tools and reading long files with a purpose.</p></div>
+    <div class="rail-step" data-n="3"><h4>Values And Judgment</h4><p>Format is not judgment. Anthropic writes a <strong>constitution</strong>: a document that explains how Claude should behave and why. The current one was published in January 2026.</p><p>It is used to create and grade training examples. This method grew out of <strong>Constitutional AI</strong>. It sits alongside <strong>reinforcement learning</strong>, where good answers are rewarded.</p></div>
+    <div class="rail-step" data-n="4"><h4>Red-Teaming And Safety Tests</h4><p><strong>Red-teaming</strong> means attacking your own system on purpose. Testers try to get harmful output or trick the model. They also check for risks in cyber attacks and dangerous weapons.</p></div>
+    <div class="rail-step" data-n="5"><h4>The Release Gate</h4><p>Anthropic's <strong>Responsible Scaling Policy</strong> links stronger models to stronger safeguards. It uses <strong>AI Safety Levels</strong> (ASL). Think of the safety levels in a biology lab. Anthropic turned on ASL-3 protections for some models in May 2025.</p><p>Results are published in a <strong>system card</strong>: a long report on what the model can do and where it fails.</p></div>
+    <div class="rail-step" data-n="6"><h4>Shipping And Retiring</h4><p>Each model gets a fixed ID, such as <code>claude-opus-5-6</code>. New behaviour arrives as a new model with a new ID.</p><p>Old models are retired. Anthropic gives at least 60 days' notice for public models. After that, calls to the old ID fail. Claude Sonnet 4.5 stopped on 30 November 2026.</p></div>
   </div>
-
-  <div class="marginalia ember">
-    <div class="marginalia-label">A real example of stage 5 in action</div>
-    In June 2026, Anthropic briefly restricted then restored access to Claude Fable 5 while it investigated a safety concern — a public reminder that the Responsible Scaling process doesn't stop at launch day. Models keep being watched, and access can be pulled back if something needs a closer look.
-  </div>
-
+  <div class="marginalia ember"><div class="marginalia-label">Access can change for outside reasons</div>On 12 June 2026 Anthropic suspended Fable 5 and Mythos 5. This was to comply with US Commerce Department export controls. The controls were lifted on 30 June, and access returned on 1 July. Lesson: have a backup model in your code.</div>
 </section>
 
-<!-- ═══════════════════════ TAB 03: THE MODELS ═══════════════════════ -->
 <section class="tab-panel" id="tab-family">
-  <div class="section-hdr">
-    <div class="sec-num">03</div>
-    <div class="section-hdr-text">
-      <h2>The Model Family, In Depth</h2>
-      <p>Four tiers, one shared pipeline. Here's exactly when each one earns its keep.</p>
-    </div>
-  </div>
-
+  <div class="section-hdr"><div class="sec-num">03</div><div class="section-hdr-text"><h2>The Model Family</h2><p>When each one earns its keep.</p></div></div>
   <div class="sub-tabs">
     <button class="sub-btn active" onclick="switchSub('family','overview',this)">Overview &amp; Selection</button>
-    <button class="sub-btn" onclick="switchSub('family','fable',this)">Fable 5</button>
-    <button class="sub-btn" onclick="switchSub('family','opus',this)">Opus 5</button>
-    <button class="sub-btn" onclick="switchSub('family','sonnet',this)">Sonnet 5</button>
-    <button class="sub-btn" onclick="switchSub('family','haiku',this)">Haiku 4.5</button>
+    <button class="sub-btn" onclick="switchSub('family','fable',this)">Fable 5.2</button>
+    <button class="sub-btn" onclick="switchSub('family','opus',this)">Opus 5.6</button>
+    <button class="sub-btn" onclick="switchSub('family','sonnet',this)">Sonnet 5.6</button>
+    <button class="sub-btn" onclick="switchSub('family','haiku',this)">Haiku 5.5</button>
   </div>
 
-  <!-- OVERVIEW -->
   <div class="sub-panel active" id="family-sub-overview">
-    <p class="lede">The mental model: <strong>Haiku</strong> is the analyst who answers before you've finished the question. <strong>Sonnet</strong> is the specialist who handles nearly everything you'll throw at it, well, every day. <strong>Opus</strong> is who you escalate to when a task has real teeth — hours of autonomous coding, systems no one fully understands anymore. <strong>Fable</strong> is the rare consult for the hardest, longest-running problems, where cost is not the limiting factor.</p>
-
-    <table style="width:100%;border-collapse:collapse;margin-bottom:2rem;font-size:.85rem;">
-      <thead>
-        <tr style="border-bottom:2px solid var(--rule-lt);">
-          <th style="text-align:left;padding:.6rem;color:var(--muted);font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;">Spec</th>
-          <th style="text-align:left;padding:.6rem;color:var(--ember-lt);font-family:var(--font-display);text-transform:uppercase;">Fable 5</th>
-          <th style="text-align:left;padding:.6rem;color:var(--copper-lt);font-family:var(--font-display);text-transform:uppercase;">Opus 5</th>
-          <th style="text-align:left;padding:.6rem;color:var(--steel-lt);font-family:var(--font-display);text-transform:uppercase;">Sonnet 5</th>
-          <th style="text-align:left;padding:.6rem;color:var(--moss);font-family:var(--font-display);text-transform:uppercase;">Haiku 4.5</th>
-        </tr>
-      </thead>
+    <p class="lede">Think of a workshop. <strong>Haiku</strong> is the quick sorter at the door. <strong>Sonnet</strong> is the skilled all-rounder. <strong>Opus</strong> is the senior you trust with big jobs. <strong>Fable</strong> is the rare expert you call for the hardest ones.</p>
+    <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;margin-bottom:1rem;font-size:.85rem;min-width:560px;">
+      <thead><tr style="border-bottom:2px solid var(--rule-lt);"><th style="text-align:left;padding:.6rem;">Spec</th><th style="text-align:left;padding:.6rem;color:var(--ember-lt);">Fable 5.2</th><th style="text-align:left;padding:.6rem;color:var(--copper-lt);">Opus 5.6</th><th style="text-align:left;padding:.6rem;color:var(--steel-lt);">Sonnet 5.6</th><th style="text-align:left;padding:.6rem;color:var(--moss);">Haiku 5.5</th></tr></thead>
       <tbody>
-        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Pricing (in / out per MTok)</td><td style="padding:.6rem;">$10 / $50</td><td style="padding:.6rem;">$5 / $25</td><td style="padding:.6rem;">$3 / $15*</td><td style="padding:.6rem;">$1 / $5</td></tr>
-        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Context window</td><td style="padding:.6rem;">1M tokens</td><td style="padding:.6rem;">1M tokens</td><td style="padding:.6rem;">1M tokens</td><td style="padding:.6rem;">200K tokens</td></tr>
-        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Max output</td><td style="padding:.6rem;">128K tokens</td><td style="padding:.6rem;">128K tokens</td><td style="padding:.6rem;">128K tokens</td><td style="padding:.6rem;">64K tokens</td></tr>
-        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Adaptive thinking</td><td style="padding:.6rem;">Always on</td><td style="padding:.6rem;">Yes</td><td style="padding:.6rem;">Yes</td><td style="padding:.6rem;">No</td></tr>
-        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Legacy extended thinking</td><td style="padding:.6rem;">No</td><td style="padding:.6rem;">No</td><td style="padding:.6rem;">No</td><td style="padding:.6rem;">Yes</td></tr>
-        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Effort parameter</td><td style="padding:.6rem;">Yes</td><td style="padding:.6rem;">Yes</td><td style="padding:.6rem;">Yes</td><td style="padding:.6rem;">No</td></tr>
-        <tr><td style="padding:.6rem;color:var(--muted);">Reliable knowledge cutoff</td><td style="padding:.6rem;">Jan 2026</td><td style="padding:.6rem;">May 2026</td><td style="padding:.6rem;">Jan 2026</td><td style="padding:.6rem;">Feb 2025</td></tr>
+        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Price in / out</td><td style="padding:.6rem;">$8 / $40</td><td style="padding:.6rem;">$4 / $20</td><td style="padding:.6rem;">$2 / $10</td><td style="padding:.6rem;">$0.10 / $0.50*</td></tr>
+        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Context window</td><td style="padding:.6rem;">1M</td><td style="padding:.6rem;">1M</td><td style="padding:.6rem;">1M</td><td style="padding:.6rem;">1M</td></tr>
+        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Max output</td><td style="padding:.6rem;">128K</td><td style="padding:.6rem;">128K</td><td style="padding:.6rem;">128K</td><td style="padding:.6rem;">128K</td></tr>
+        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Thinking</td><td style="padding:.6rem;">Always on</td><td style="padding:.6rem;">Always on</td><td style="padding:.6rem;">Always on</td><td style="padding:.6rem;">Adaptive</td></tr>
+        <tr style="border-bottom:1px solid var(--rule);"><td style="padding:.6rem;color:var(--muted);">Default effort</td><td style="padding:.6rem;">high</td><td style="padding:.6rem;">medium</td><td style="padding:.6rem;">medium</td><td style="padding:.6rem;">medium</td></tr>
+        <tr><td style="padding:.6rem;color:var(--muted);">Reliable knowledge</td><td style="padding:.6rem;">Jun 2026</td><td style="padding:.6rem;">Oct 2026</td><td style="padding:.6rem;">Oct 2026</td><td style="padding:.6rem;">Jun 2026</td></tr>
       </tbody>
-    </table>
-    <p style="font-size:.78rem;color:var(--muted);margin-top:-1.2rem;">* Sonnet 5 introductory pricing is $2 / $10 per MTok through August 31, 2026.</p>
-
-    <h3 class="ruled">Decision Flow — Which Model Do I Start With?</h3>
+    </table></div>
+    <p style="font-size:.78rem;color:var(--muted);">* Haiku 5.5 costs more for long prompts. Over 100,000 input tokens it is $0.50 / $2.50. The <strong>context window</strong> is how much text the model can hold at once.</p>
+    <h3 class="ruled">Which Model Do I Start With?</h3>
     <div class="decision-box">
       <div class="decision-hdr">Answer these in order</div>
-      <div class="decision-row"><span>High volume (10K+ calls/day), simple classification, extraction, or routing?</span><span class="decision-badge" style="background:var(--moss);color:#111;">→ Haiku 4.5</span></div>
-      <div class="decision-row"><span>Real-time, user-facing feature where sub-second response matters?</span><span class="decision-badge" style="background:var(--moss);color:#111;">→ Haiku 4.5</span></div>
-      <div class="decision-row"><span>Everyday knowledge work — writing, coding, analysis, agentic tool use?</span><span class="decision-badge" style="background:var(--steel);color:#0d1a22;">→ Sonnet 5</span></div>
-      <div class="decision-row"><span>Multi-hour autonomous coding, large refactors, complex systems engineering?</span><span class="decision-badge" style="background:var(--copper);color:#1b1712;">→ Opus 5</span></div>
-      <div class="decision-row"><span>Enterprise-scale work needing deep judgment, but not the absolute frontier?</span><span class="decision-badge" style="background:var(--copper);color:#1b1712;">→ Opus 5</span></div>
-      <div class="decision-row"><span>Long-running agents or research where capability matters more than cost?</span><span class="decision-badge" style="background:var(--ember);color:#fff;">→ Fable 5</span></div>
-      <div class="decision-row"><span>Unsure at all?</span><span class="decision-badge" style="background:var(--panel-lt);color:var(--ink);border:1px solid var(--rule-lt);">→ Start on Haiku or Sonnet, upgrade only on a proven gap</span></div>
+      <div class="decision-row"><span>Thousands of simple calls a day: sorting, extracting, routing?</span><span class="decision-badge" style="background:var(--moss);color:#111;">→ Haiku 5.5</span></div>
+      <div class="decision-row"><span>Chat or a live feature where speed matters and quality still counts?</span><span class="decision-badge" style="background:var(--steel);color:#0d1a22;">→ Sonnet 5.6</span></div>
+      <div class="decision-row"><span>Long coding sessions, big documents, agents?</span><span class="decision-badge" style="background:var(--copper);color:#1b1712;">→ Opus 5.6</span></div>
+      <div class="decision-row"><span>Opus at high effort still falls short on your tests?</span><span class="decision-badge" style="background:var(--ember);color:#fff;">→ Fable 5.2</span></div>
+      <div class="decision-row"><span>Not sure?</span><span class="decision-badge" style="background:var(--panel-lt);color:var(--ink);border:1px solid var(--rule-lt);">→ Start on Opus 5.6, then test cheaper</span></div>
     </div>
-    <div class="marginalia steel" style="margin-top:1.2rem;">
-      <div class="marginalia-label">Two ways to start a new project</div>
-      <strong>Efficiency-first:</strong> begin on Haiku 4.5, test thoroughly, upgrade only where you hit a real capability wall. Good for prototypes and cost-sensitive products.<br><br>
-      <strong>Capability-first:</strong> begin on Opus 5 (or Fable 5 for the hardest problems), get it working, then step down models or lower effort once you've proven quality holds. Good for complex reasoning, research, and high-stakes work where correctness beats cost.
-    </div>
+    <div class="marginalia steel" style="margin-top:1.2rem;"><div class="marginalia-label">Older models</div>Many older IDs still work in the API, such as Opus 5 or Sonnet 4.6. Check the retirement page before you rely on one. Haiku 4.5 is old enough that you should plan a move to 5.5.</div>
   </div>
 
-  <!-- FABLE -->
   <div class="sub-panel" id="family-sub-fable">
-    <h3 class="ruled">Claude Fable 5 — The Highest Available Capability</h3>
+    <h3 class="ruled">Claude Fable 5.2: For The Hardest Work</h3>
     <div class="cols-main-aside">
-      <div>
-        <p>Fable 5 is Anthropic's most capable widely released model, built specifically for <strong>long-running agents</strong> and the deepest reasoning problems. It became generally available on June 9, 2026, alongside a sibling model, <strong>Mythos 5</strong>, which shares identical capabilities and pricing but is invite-only, offered to vetted partners through Anthropic's Project Glasswing for defensive cybersecurity work — Mythos 5 simply lacks certain safety classifiers that Fable 5 carries.</p>
-        <p>The defining trait of Fable 5 is that <strong>adaptive thinking is always on</strong> — you cannot disable it. You can only turn its depth up or down using the effort parameter. This reflects Anthropic's view that at this tier, the model reasoning through a problem before answering is no longer optional overhead; it's simply how the model works.</p>
-        <p>Fable 5 also introduced a real integration change worth knowing if you build on it: it includes <strong>safety classifiers that can decline requests outright</strong>, returned as a normal <code>stop_reason: "refusal"</code> response rather than an error. Production systems built on Fable 5 need a fallback path — either automatic server-side retry on another model, or your own client-side handling — because a small fraction of legitimate requests can still trip a classifier.</p>
-      </div>
-      <div>
-        <div class="marginalia">
-          <div class="marginalia-label">Specs</div>
-          $10 / $50 per MTok · 1M token context · 128K max output · always-on adaptive thinking · reliable knowledge to Jan 2026
-        </div>
-        <div class="marginalia ember">
-          <div class="marginalia-label">Use it for</div>
-          Long-horizon autonomous agents, the deepest research and reasoning tasks, and work where the cost of a wrong answer far outweighs the cost of the tokens.
-        </div>
-        <div class="marginalia steel">
-          <div class="marginalia-label">Don't use it for</div>
-          High-volume, latency-sensitive, or simple tasks — you'll pay frontier prices for work Haiku or Sonnet handles just as well.
-        </div>
-      </div>
+      <div><p>Fable 5.2 is for demanding reasoning and agents that work for a long time. An <strong>agent</strong> is AI that takes steps with tools on its own.</p><p>Thinking cannot be turned off. You control depth with effort. Its default effort is <code>high</code>.</p><p>Safety filters can decline a request. The reply then has <code>stop_reason: "refusal"</code>. It is not a crash, so your code must check for it.</p><p>A sister model, <strong>Mythos 5.2</strong>, has the same base. It is only for approved organisations, through Project Glasswing.</p></div>
+      <div><div class="marginalia"><div class="marginalia-label">Specs</div>$8 / $40 per MTok · 1M context · 128K output · ID <code>claude-fable-5-2</code></div><div class="marginalia ember"><div class="marginalia-label">Use it for</div>Problems where a wrong answer costs far more than the tokens.</div><div class="marginalia steel"><div class="marginalia-label">Skip it for</div>Chat, sorting and other simple, high-volume work.</div></div>
     </div>
   </div>
 
-  <!-- OPUS -->
   <div class="sub-panel" id="family-sub-opus">
-    <h3 class="ruled">Claude Opus 5 — Complex Agentic Coding &amp; Enterprise Work</h3>
+    <h3 class="ruled">Claude Opus 5.6: The Suggested Starting Point</h3>
     <div class="cols-main-aside">
-      <div>
-        <p>Opus 5 (released July 24, 2026) is the model Anthropic's own docs point to first: <em>"If you're unsure which model to use, start with Claude Opus 5."</em> It's a step-change over its predecessor, Opus 4.8, especially on deep reasoning, agentic and long-horizon tasks, and how well it scales with more "thinking time" at inference.</p>
-        <p>Where Fable 5 is reserved for the very hardest, most expensive problems, Opus 5 is meant to be the default for serious professional work: multi-hour autonomous coding agents, large-scale refactoring, systems engineering, vision-heavy workflows, and computer-use tasks. It supports the full range of effort levels — including the newer <code>xhigh</code> tier — which makes it flexible: run it cheap and fast for routine work, or push it to maximum depth for the hardest ticket in the backlog, all without switching models.</p>
-        <p>One nuance worth knowing: on Opus 5, the effort parameter primarily controls <em>how much Claude thinks</em>, not how long its final answer is. If you want shorter responses, prompt for length directly rather than expecting a lower effort setting to do it for you.</p>
-      </div>
-      <div>
-        <div class="marginalia">
-          <div class="marginalia-label">Specs</div>
-          $5 / $25 per MTok · 1M token context · 128K max output · adaptive thinking (toggleable) · reliable knowledge to May 2026
-        </div>
-        <div class="marginalia" style="border-left-color:var(--copper);">
-          <div class="marginalia-label">Use it for</div>
-          Autonomous coding sessions measured in hours, large refactors, complex systems debugging, and any enterprise task where Sonnet's judgment starts to show its ceiling.
-        </div>
-        <div class="marginalia steel">
-          <div class="marginalia-label">Effort starting point</div>
-          Default is <code>high</code>. Anthropic recommends stepping up to <code>xhigh</code> for the most demanding coding and agentic work, and running a fresh effort sweep on your own evals rather than reusing settings from an older model.
-        </div>
-      </div>
+      <div><p>Anthropic's docs suggest Opus 5.6 for most workloads. It is built for long coding runs and knowledge work.</p><p>Thinking is always on. Trying to disable it returns an error. The default effort is <code>medium</code>, lower than on many older models. Set it yourself so nothing surprises you.</p><p>For coding agents, give it plenty of room. The docs suggest <code>max_tokens</code> of 128,000.</p></div>
+      <div><div class="marginalia"><div class="marginalia-label">Specs</div>$4 / $20 per MTok · 1M context · 128K output · ID <code>claude-opus-5-6</code></div><div class="marginalia" style="border-left-color:var(--copper);"><div class="marginalia-label">Use it for</div>Refactors, hard bugs, long research, multi-step office work.</div><div class="marginalia steel"><div class="marginalia-label">Effort tip</div>Start at <code>medium</code>. Go higher only when your tests show a gain.</div></div>
     </div>
   </div>
 
-  <!-- SONNET -->
   <div class="sub-panel" id="family-sub-sonnet">
-    <h3 class="ruled">Claude Sonnet 5 — The Best Combination of Speed and Intelligence</h3>
+    <h3 class="ruled">Claude Sonnet 5.6: Speed And Intelligence</h3>
     <div class="cols-main-aside">
-      <div>
-        <p>Sonnet 5 shipped June 30, 2026, replacing Sonnet 4.6 as the default mid-tier model. Anthropic's own positioning calls it "frontier intelligence at scale, built for coding, agents, and enterprise workflows" — and in practice, this is the model most people should reach for first for professional day-to-day work: code generation, data analysis, content creation, visual understanding, and agentic tool use.</p>
-        <p>The story with Sonnet 5 is how far the gap to Opus has closed for typical tasks. Document analysis, drafting, everyday code generation, and research synthesis are hard to tell apart between the two. Where the gap reopens is sustained expert judgment over very long sessions, or agentic work with many possible failure points — that's where stepping up to Opus 5 earns its cost.</p>
-        <p>Sonnet 5 carries introductory pricing of $2 / $10 per million tokens through August 31, 2026, after which it moves to its standard $3 / $15.</p>
-      </div>
-      <div>
-        <div class="marginalia">
-          <div class="marginalia-label">Specs</div>
-          $3 / $15 per MTok (intro $2 / $10 through Aug 2026) · 1M token context · 128K max output · adaptive thinking · reliable knowledge to Jan 2026
-        </div>
-        <div class="marginalia" style="border-left-color:var(--steel);">
-          <div class="marginalia-label">Use it for</div>
-          Your default. Everyday coding, writing, research, tool-using agents, and most tasks you'd otherwise reach for Opus on first.
-        </div>
-        <div class="marginalia steel">
-          <div class="marginalia-label">Effort starting point</div>
-          Default is <code>high</code>. Step up to <code>xhigh</code> for the hardest coding and agentic tasks; step down to <code>medium</code> as a cost-saving default once evals show quality holds, and to <code>low</code> for high-volume, non-coding, latency-sensitive traffic.
-        </div>
-      </div>
+      <div><p>Sonnet 5.6 is the balance pick. It is fast, capable and half the price of Opus.</p><p>Thinking is always on here too. The default effort is <code>medium</code>. At <code>low</code> it checks its own work less, so do not use low for risky tasks.</p><p>If <code>medium</code> is not enough, try <code>high</code> and <code>xhigh</code> before <code>max</code>. Max can burn many more tokens for no gain.</p></div>
+      <div><div class="marginalia"><div class="marginalia-label">Specs</div>$2 / $10 per MTok · 1M context · 128K output · ID <code>claude-sonnet-5-6</code></div><div class="marginalia" style="border-left-color:var(--steel);"><div class="marginalia-label">Use it for</div>Daily coding, writing, analysis and tool-using assistants.</div><div class="marginalia steel"><div class="marginalia-label">Move up when</div>It misses something real in your tests.</div></div>
     </div>
   </div>
 
-  <!-- HAIKU -->
   <div class="sub-panel" id="family-sub-haiku">
-    <h3 class="ruled">Claude Haiku 4.5 — Near-Frontier Intelligence, Lightning Fast</h3>
+    <h3 class="ruled">Claude Haiku 5.5: Fast And Cheap</h3>
     <div class="cols-main-aside">
-      <div>
-        <p>Haiku 4.5 is the model built to make "small and cheap" stop meaning "noticeably worse." It's the fastest model in the lineup and the only one where extended thinking works differently from the rest of the family: instead of adaptive thinking, Haiku 4.5 uses the legacy, manually-configured extended thinking mode (with an explicit <code>budget_tokens</code> setting), and it does not support the newer effort parameter at all.</p>
-        <p>That combination — real reasoning capability, but controlled the older, more manual way, at the lowest price and highest speed in the family — makes Haiku 4.5 the natural choice for anything running at scale: request routing, classification, extraction, and sub-agent tasks inside a larger multi-model pipeline (see Project Anvil in Tab 05 for exactly this pattern in action).</p>
-        <p>Its knowledge cutoff is also notably older than its siblings (reliable through February 2025), which matters for anything time-sensitive — pair it with retrieval or tools rather than trusting it for very recent events.</p>
-      </div>
-      <div>
-        <div class="marginalia">
-          <div class="marginalia-label">Specs</div>
-          $1 / $5 per MTok · 200K token context · 64K max output · legacy extended thinking (manual budget) · reliable knowledge to Feb 2025
-        </div>
-        <div class="marginalia" style="border-left-color:var(--moss);">
-          <div class="marginalia-label">Use it for</div>
-          Real-time applications, high-volume classification and extraction, routing decisions, and any sub-agent step inside a larger pipeline where speed and unit cost matter most.
-        </div>
-        <div class="marginalia steel">
-          <div class="marginalia-label">Don't use it for</div>
-          Sustained multi-step reasoning chains, nuanced long-form writing needing several revision passes, or anything requiring the newer effort-parameter workflow.
-        </div>
-      </div>
+      <div><p>Haiku 5.5 handles high volume: sorting, extracting and routing. It now supports effort, which the old Haiku 4.5 did not.</p><p>Thinking is on by default. Thinking tokens count toward <code>max_tokens</code>. You can switch thinking off at effort <code>high</code> or below.</p><p>Watch the price step. A prompt over 100,000 tokens costs five times more per token.</p></div>
+      <div><div class="marginalia"><div class="marginalia-label">Specs</div>from $0.10 / $0.50 per MTok · 1M context · 128K output · ID <code>claude-haiku-5-5</code></div><div class="marginalia" style="border-left-color:var(--moss);"><div class="marginalia-label">Use it for</div>Routing, tagging, extraction, small helper steps.</div><div class="marginalia steel"><div class="marginalia-label">Careful with</div>Long agent jobs at <code>low</code> effort. It may skip searches or stop early.</div></div>
     </div>
   </div>
-
 </section>
 
-<!-- ═══════════════════════ TAB 04: EFFORT & THINKING ═══════════════════════ -->
 <section class="tab-panel" id="tab-thinking">
-  <div class="section-hdr">
-    <div class="sec-num">04</div>
-    <div class="section-hdr-text">
-      <h2>Effort &amp; Thinking</h2>
-      <p>The two dials that matter more than which model you picked.</p>
-    </div>
-  </div>
-
-  <p class="lede">Once you've chosen a model, the single biggest lever left is how hard you let it think. Two related but distinct controls govern this: <strong>thinking</strong> (whether and how Claude reasons in a private scratchpad before answering) and <strong>effort</strong> (a dial on how many tokens — including thinking tokens — Claude is willing to spend on the whole response). Anthropic's own guidance: tuning effort is often a better lever than switching models entirely.</p>
-
+  <div class="section-hdr"><div class="sec-num">04</div><div class="section-hdr-text"><h2>Effort &amp; Thinking</h2><p>The two dials after you pick a model.</p></div></div>
+  <p class="lede"><strong>Thinking</strong> is private scratch work before the answer. <strong>Effort</strong> is how much work the model puts in overall. That includes thinking, the answer and tool use.</p>
   <div class="cols-main-aside" style="margin-bottom:2rem;">
-    <div>
-      <h3 class="ruled">What Thinking Actually Is</h3>
-      <p>By default, Claude generates its reply left to right, token by token, without a chance to reconsider. <strong>Thinking</strong> adds a private reasoning space — a scratchpad — where the model can explore an approach, notice a contradiction, and revise its plan before writing the visible answer. It's the difference between blurting out a first-instinct answer and pausing to actually work the problem through on paper first.</p>
-      <p>On current models (Sonnet 5, Opus 5, Fable 5, Mythos 5), thinking is <strong>adaptive</strong>: Claude decides for itself, per request, whether reasoning would help and how much to do. A simple factual question might get no thinking block at all; a gnarly debugging task triggers deep, extended reasoning — all without you flipping any switch. Haiku 4.5 is the exception: it uses the older, manual style of extended thinking, where you set an explicit token budget yourself rather than letting the model decide.</p>
-      <p>Thinking also automatically <strong>interleaves with tool use</strong>: Claude can pause and reason between tool calls, reflecting on what a tool just returned before deciding its next move — no special configuration required.</p>
-    </div>
-    <div>
-      <div class="marginalia">
-        <div class="marginalia-label">Where thinking is and isn't available</div>
-        Adaptive thinking: Fable 5, Mythos 5, Opus 5, Sonnet 5.<br>Legacy manual extended thinking: Haiku 4.5.<br>Effort parameter: everything except Haiku 4.5.
-      </div>
-      <div class="marginalia ember">
-        <div class="marginalia-label">Billing reality</div>
-        Thinking tokens are billed as output tokens, whether or not you can see them. A <code>display: "omitted"</code> setting hides the reasoning text but you're still charged for it — check <code>usage.output_tokens_details.thinking_tokens</code> to see what you actually paid for.
-      </div>
-    </div>
+    <div><h3 class="ruled">Adaptive Thinking</h3><p>Think of solving a sum on scrap paper first. Current models decide per request whether they need that paper. An easy question may get none. A hard bug may get a lot.</p><p>You no longer set a thinking budget. Models can also think between tool calls, to weigh what a tool returned.</p></div>
+    <div><div class="marginalia"><div class="marginalia-label">Who can switch it off</div>Haiku 5.5: yes, at effort high or below.<br>Fable, Opus and Sonnet (current): no.</div><div class="marginalia ember"><div class="marginalia-label">You pay for it</div>Thinking tokens are billed as output, even when hidden. Check <code>usage.output_tokens_details.thinking_tokens</code>.</div></div>
   </div>
-
   <h3 class="ruled">The Effort Levels</h3>
   <div class="effort-table">
-    <div class="effort-hdr-row"><div>Level</div><div>What it does</div><div>Speed / cost</div><div>Typical use</div></div>
-    <div class="effort-row">
-      <div class="e-name e-low">Low</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:20%;background:var(--moss);"></div></div>Skips thinking for simple problems</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:92%;background:var(--moss);"></div></div>Fastest, cheapest</div>
-      <div>High-volume tasks, sub-agents, simple classification, cost-sensitive deployments</div>
-    </div>
-    <div class="effort-row">
-      <div class="e-name e-medium">Medium</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:45%;background:var(--steel);"></div></div>Moderate thinking, may skip on easy queries</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:65%;background:var(--moss);"></div></div>Balanced</div>
-      <div>Solid default for agentic coding and tool-heavy workflows without full high-effort spend</div>
-    </div>
-    <div class="effort-row">
-      <div class="e-name e-high">High <span class="default-pill">DEFAULT</span></div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:75%;background:var(--copper);"></div></div>Almost always thinks; deep reasoning on complex tasks</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:40%;background:var(--moss);"></div></div>Slower, pricier</div>
-      <div>Complex reasoning, difficult coding problems, most non-trivial agentic tasks</div>
-    </div>
-    <div class="effort-row">
-      <div class="e-name e-xhigh">Xhigh</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:90%;background:var(--ember);"></div></div>Always thinks deeply, extended exploration</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:22%;background:var(--moss);"></div></div>Slow, expensive</div>
-      <div>Long-running agentic and coding work (30+ minutes), millions of tokens of budget</div>
-    </div>
-    <div class="effort-row">
-      <div class="e-name e-max">Max</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:100%;background:#ff8a5c;"></div></div>No constraints on token spending, deepest possible reasoning</div>
-      <div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:10%;background:var(--moss);"></div></div>Slowest, priciest</div>
-      <div>Frontier-hard problems, unconstrained analysis, one-shot high-stakes decisions</div>
-    </div>
+    <div class="effort-hdr-row"><div>Level</div><div>Depth</div><div>Speed</div><div>Typical use</div></div>
+    <div class="effort-row"><div class="e-name e-low">Low</div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:20%;background:var(--moss);"></div></div>Little or no thinking</div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:92%;background:var(--moss);"></div></div>Fastest</div><div>Chat, short tool tasks, simple volume work</div></div>
+    <div class="effort-row"><div class="e-name e-medium">Medium <span class="default-pill">OPUS · SONNET · HAIKU</span></div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:45%;background:var(--steel);"></div></div>Moderate</div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:65%;background:var(--moss);"></div></div>Balanced</div><div>Most work, including agent coding</div></div>
+    <div class="effort-row"><div class="e-name e-high">High <span class="default-pill">FABLE</span></div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:75%;background:var(--copper);"></div></div>Deep</div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:40%;background:var(--moss);"></div></div>Slower</div><div>Harder reasoning, strict instructions</div></div>
+    <div class="effort-row"><div class="e-name e-xhigh">Xhigh</div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:90%;background:var(--ember);"></div></div>Very deep</div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:22%;background:var(--moss);"></div></div>Slow</div><div>Long, hard coding and agent work</div></div>
+    <div class="effort-row"><div class="e-name e-max">Max</div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:100%;background:#ff8a5c;"></div></div>No holding back</div><div class="bar-wrap"><div class="bar"><div class="bar-fill" style="width:10%;background:var(--moss);"></div></div>Slowest</div><div>The rare job where only the ceiling will do</div></div>
   </div>
-  <p style="font-size:.83rem;color:var(--muted);">Not every level exists on every model — <code>xhigh</code> is newer and unavailable on some older releases; Haiku 4.5 doesn't support the parameter at all. Effort is a <em>behavioral signal</em>, not a strict token budget: at low effort, Claude still reasons through a genuinely hard problem, just less than it would at a higher level.</p>
-
-  <h3 class="ruled">Setting It in Code</h3>
+  <p style="font-size:.83rem;color:var(--muted);">All four current models support all five levels. Effort is a signal, not a hard token limit. The bars are a picture, not measurements.</p>
+  <h3 class="ruled">Setting It In Code</h3>
   <div class="cols-main-aside">
-    <div>
-      <div class="code-block">
-        <div class="code-hdr"><span>Python · Anthropic SDK</span><span>Effort parameter</span></div>
-        <pre><span class="cm"># output_config.effort — not inside "thinking"</span>
+    <div><div class="code-block"><div class="code-hdr"><span>Python · Anthropic SDK</span><span>Effort</span></div><pre><span class="cm"># Effort goes in output_config, not in "thinking"</span>
+<span class="ck">import</span> anthropic
+client = anthropic.Anthropic()
+
 response = client.messages.create(
-    model=<span class="cc">"claude-sonnet-5"</span>,
-    max_tokens=<span class="cv">4096</span>,
-    messages=[{
-        <span class="cc">"role"</span>: <span class="cc">"user"</span>,
-        <span class="cc">"content"</span>: <span class="cc">"Refactor this auth module for thread safety."</span>
-    }],
-    output_config={<span class="cc">"effort"</span>: <span class="cc">"xhigh"</span>}
+    model=<span class="cc">"claude-sonnet-5-6"</span>,
+    max_tokens=<span class="cv">16000</span>,  <span class="cm"># room for thinking + answer</span>
+    output_config={<span class="cc">"effort"</span>: <span class="cc">"high"</span>},
+    messages=[{<span class="cc">"role"</span>: <span class="cc">"user"</span>,
+               <span class="cc">"content"</span>: <span class="cc">"Make this auth module thread safe."</span>}],
 )
 
-<span class="cm"># Reading how much was spent on reasoning:</span>
-thinking_tokens = response.usage.output_tokens_details.thinking_tokens
-<span class="ck">print</span>(<span class="cc">f"Reasoned over {thinking_tokens} tokens"</span>)</pre>
-      </div>
-      <div class="code-block">
-        <div class="code-hdr"><span>Steering thinking with prompts</span><span>When effort alone isn't enough</span></div>
-        <pre><span class="cm"># To discourage thinking on a routine turn:</span>
-<span class="cc">"Answer directly without deliberating."</span>
+<span class="cm"># The reply can hold thinking blocks too. Pick the text.</span>
+<span class="ck">for</span> block <span class="ck">in</span> response.content:
+    <span class="ck">if</span> block.type == <span class="cc">"text"</span>:
+        <span class="ck">print</span>(block.text)
 
-<span class="cm"># To encourage it on a genuinely hard turn:</span>
-<span class="cc">"This task involves multistep reasoning.
-Think carefully before responding."</span></pre>
-      </div>
-    </div>
-    <div>
-      <div class="marginalia ember">
-        <div class="marginalia-label">Cache warning</div>
-        Changing <code>effort</code> between requests invalidates prompt-cache breakpoints from earlier turns — because effort is rendered directly into the prompt. Pick a level per conversation and hold it steady; steer per-message with wording instead if only some turns need to think harder.
-      </div>
-      <div class="marginalia steel">
-        <div class="marginalia-label">Token budget rule of thumb</div>
-        At <code>xhigh</code> or <code>max</code> effort, set <code>max_tokens</code> generously — 64K is a reasonable starting point — since thinking counts against the same cap as your visible answer. Too small a cap and Claude gets cut off mid-thought.
-      </div>
-    </div>
+<span class="ck">print</span>(response.usage.output_tokens_details.thinking_tokens)</pre></div></div>
+    <div><div class="marginalia ember"><div class="marginalia-label">A common bug</div>Old code reads <code>content[0].text</code>. With thinking on, the first block may not be text. Loop over the blocks instead.</div><div class="marginalia steel"><div class="marginalia-label">Cache note</div>Changing effort between turns can break your prompt cache. A <strong>prompt cache</strong> stores repeated text so it costs less. Keep effort steady inside one conversation.</div></div>
   </div>
-
-  <h3 class="ruled">When To Reach For Each Lever</h3>
+  <h3 class="ruled">Turn It Down Or Up?</h3>
   <div class="cols-2">
-    <div class="card">
-      <h3 style="color:var(--moss);">↓ Lower Effort</h3>
-      <ul>
-        <li>Customer-facing chat where response time is the whole experience</li>
-        <li>Well-structured document formatting and extraction</li>
-        <li>Routing calls deciding which tool or model handles the next step</li>
-        <li>Batch classification across thousands of items</li>
-        <li>Any sub-agent step feeding into a larger pipeline</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3 style="color:var(--ember-lt);">↑ Higher Effort</h3>
-      <ul>
-        <li>Debugging a hard, non-obvious systems issue</li>
-        <li>Legal, financial, or security analysis with real consequences</li>
-        <li>Multi-file refactors and long-horizon agentic coding</li>
-        <li>Math, statistics, and quantitative modeling problems</li>
-        <li>One-shot, high-stakes decisions with no chance to iterate</li>
-      </ul>
-    </div>
+    <div class="card"><h3 style="color:var(--moss);">↓ Lower</h3><ul><li>Live chat</li><li>Pulling fields from documents</li><li>Routing to the next step</li><li>Sorting thousands of items</li></ul></div>
+    <div class="card"><h3 style="color:var(--ember-lt);">↑ Higher</h3><ul><li>A bug nobody can explain</li><li>Security, legal or money analysis</li><li>Changes across many files</li><li>One-shot, high-stakes questions</li></ul></div>
   </div>
-
 </section>
 
-<!-- ═══════════════════════ TAB 05: PROJECT ANVIL (A-Z) ═══════════════════════ -->
 <section class="tab-panel" id="tab-az">
-  <div class="section-hdr">
-    <div class="sec-num">05</div>
-    <div class="section-hdr-text">
-      <h2>Project Anvil</h2>
-      <p>One team, four models, and the reasoning behind every choice — A to M.</p>
-    </div>
-  </div>
-
-  <p class="lede"><strong>Cinder Labs</strong> is a small startup founded by <strong>Owen Marsh</strong>. Their product handles two very different jobs at once: triaging customer support tickets, and reviewing pull requests for engineering teams. Owen starts by throwing everything at Sonnet — and quickly learns that "one model for everything" is exactly the mistake this whole guide is trying to help you avoid.</p>
-
+  <div class="section-hdr"><div class="sec-num">05</div><div class="section-hdr-text"><h2>Project Anvil</h2><p>One made-up team, four models, A to M.</p></div></div>
+  <p class="lede"><strong>Cinder Labs</strong> is a small fictional startup run by <strong>Owen Marsh</strong>. It sorts support tickets and reviews code changes. Owen began with one model for everything. Here is how he fixed that.</p>
   <div id="az-list">
-
     <div class="az-item open">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">A</div>
-        <div class="az-title">The Problem With One Model</div>
-        <div class="az-chip">Diagnosis</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>Cinder Labs runs everything through Sonnet 5 at default (<code>high</code>) effort. It works, but two things hurt: support ticket triage — thousands of tickets a day, mostly simple ("reset my password," "where's my invoice") — costs far more than it needs to, and a handful of genuinely hard pull request reviews come back shallow, because Sonnet at default effort isn't being pushed to think as deeply as those specific cases need.</p>
-        <p>Owen's fix isn't a smarter prompt. It's routing different work to different models and effort levels, matched to what each task actually demands.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">A</div><div class="az-title">The Problem With One Model</div><div class="az-chip">Diagnosis</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>Everything runs on Sonnet 5.6 at default effort. It works. But simple tickets cost more than needed, and a few hard code reviews come back shallow.</p><p>The fix is not a smarter prompt. It is matching model and effort to each job.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">B</div>
-        <div class="az-title">Mapping the Workload</div>
-        <div class="az-chip">Planning</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>Before touching code, Owen sorts every task type Cinder Labs performs by two axes: how often it happens, and how much reasoning it genuinely requires.</p>
-        <ul>
-          <li><strong>Ticket classification</strong> — 8,000/day, near-zero reasoning needed</li>
-          <li><strong>Drafting a ticket reply</strong> — 2,000/day, moderate reasoning</li>
-          <li><strong>Routine PR review</strong> — 150/day, moderate-to-high reasoning</li>
-          <li><strong>Hard PR review (concurrency, security)</strong> — 8/day, high reasoning</li>
-          <li><strong>Production incident postmortems</strong> — 1-2/week, maximum reasoning, high stakes</li>
-        </ul>
-        <p>This table becomes the basis for every model and effort decision that follows.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">B</div><div class="az-title">Mapping The Work</div><div class="az-chip">Planning</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>Owen lists each task, how often it happens and how hard it is.</p><ul><li><strong>Sort tickets</strong>: 8,000 a day, very easy</li><li><strong>Draft replies</strong>: 2,000 a day, medium</li><li><strong>Normal code review</strong>: 150 a day, medium to hard</li><li><strong>Tricky review</strong> (security, timing bugs): 8 a day, hard</li><li><strong>Outage reports</strong>: a few a month, very hard</li></ul></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">C</div>
-        <div class="az-title">Picking the Triage Model</div>
-        <div class="az-chip">Haiku 4.5 · Low</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>Ticket classification is exactly Haiku 4.5's job: high volume, near-instant response needed, and the task itself is simple pattern matching, not deep reasoning. Owen doesn't even reach for the effort parameter here — Haiku 4.5 doesn't support it — and doesn't need extended thinking either. Plain, fast, cheap requests are the right shape for this step.</p>
-        <p>At 8,000 calls a day and roughly 300 input tokens each, moving this single step from Sonnet to Haiku cuts that portion of the bill by roughly two-thirds, with no measurable quality loss on Owen's evals.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">C</div><div class="az-title">The Ticket Sorter</div><div class="az-chip">Haiku 5.5 · Low</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>Sorting is a Haiku job. Assume 300 tokens in and 20 out per ticket.</p><ul><li>Sonnet 5.6: about <strong>$6.40 a day</strong></li><li>Haiku 5.5: about <strong>$0.32 a day</strong></li></ul><p>That is about 95% cheaper. Thinking tokens would add cost, so he turns thinking off and checks quality on 200 old tickets.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">D</div>
-        <div class="az-title">The Routing Layer</div>
-        <div class="az-chip">Code</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>Haiku's classification output becomes the input to a simple router that picks the next model:</p>
-        <div class="code-block">
-          <div class="code-hdr"><span>Python</span><span>routing.py</span></div>
-          <pre>category = classify_with_haiku(ticket.text)
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">D</div><div class="az-title">The Router</div><div class="az-chip">Code</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>The sorter's label decides who handles the ticket.</p><div class="code-block"><div class="code-hdr"><span>Python</span><span>routing.py (sketch)</span></div><pre>category = classify_with_haiku(ticket.text)
 
-<span class="ck">if</span> category <span class="ck">in</span> (<span class="cc">"simple_faq"</span>, <span class="cc">"account_reset"</span>):
-    reply = draft_with(model=<span class="cc">"claude-haiku-4-5"</span>)
-<span class="ck">elif</span> category == <span class="cc">"needs_written_response"</span>:
-    reply = draft_with(model=<span class="cc">"claude-sonnet-5"</span>,
-                        effort=<span class="cc">"medium"</span>)
+<span class="ck">if</span> category == <span class="cc">"simple_faq"</span>:
+    reply = draft(ticket, model=<span class="cc">"claude-haiku-5-5"</span>)
+<span class="ck">elif</span> category == <span class="cc">"needs_writing"</span>:
+    reply = draft(ticket, model=<span class="cc">"claude-sonnet-5-6"</span>,
+                  effort=<span class="cc">"medium"</span>)
 <span class="ck">else</span>:
-    reply = escalate_to_human(ticket)</pre>
-        </div>
-        <p>Notice the pipeline uses three different economics for three different jobs, none of them "the fanciest model available."</p>
-      </div></div>
+    reply = send_to_human(ticket)  <span class="cm"># unsure? a person decides</span></pre></div></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">E</div>
-        <div class="az-title">The Everyday Workhorse</div>
-        <div class="az-chip">Sonnet 5 · High</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>Routine pull request reviews — the 150-a-day kind, checking style, obvious bugs, missing tests — run on Sonnet 5 at its default <code>high</code> effort. This is the "don't overthink it, this is the right default" zone: enough reasoning depth to catch real issues, without needing Opus's cost or Fable's latency.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">E</div><div class="az-title">The Everyday Worker</div><div class="az-chip">Sonnet 5.6 · Medium</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>Normal code reviews run on Sonnet 5.6 at <code>medium</code>. It catches obvious bugs and missing tests at a fair price.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">F</div>
-        <div class="az-title">Where Sonnet Hits a Ceiling</div>
-        <div class="az-chip">Opus 5 · Xhigh</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>A PR touching Cinder Labs' concurrency-heavy job queue comes in. Sonnet's review at <code>high</code> effort flags the obvious style issues but misses a subtle race condition three function calls deep. Owen re-runs the same review on Opus 5 at <code>xhigh</code> effort — Anthropic's own recommended starting point for the hardest coding and agentic tasks — and this time the race condition surfaces, along with a clear explanation of the interleaving that causes it.</p>
-        <p>This is the concrete version of "step up models only on a proven gap": Owen didn't guess Opus was needed, he saw Sonnet's review miss something real, then escalated.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">F</div><div class="az-title">Where It Falls Short</div><div class="az-chip">Opus 5.6 · High</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>A change to the job queue hides a <strong>race condition</strong>: two things happen at once in the wrong order. Sonnet misses it.</p><p>Owen reruns it on Opus 5.6 at <code>high</code> and it is found. Now he has proof that this type of review needs more.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">G</div>
-        <div class="az-title">Reading the Thinking</div>
-        <div class="az-chip">Adaptive Thinking</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>Because Opus 5 has adaptive thinking, Owen doesn't manually configure a reasoning budget — the model decides how much to reason based on the request. He sets <code>thinking.display</code> to <code>"summarized"</code> so the tool's UI can show engineers a readable trace of Claude's reasoning path (which functions it traced, which assumption it questioned), without exposing the full raw internal chain of thought.</p>
-        <p>He also confirms in his billing dashboard that the thinking tokens are counted as output tokens — visible in <code>usage.output_tokens_details.thinking_tokens</code> — even though what's displayed on screen is a shorter summary.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">G</div><div class="az-title">Seeing The Reasoning</div><div class="az-chip">Thinking Display</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>Engineers want to see why. Owen sets <code>thinking.display</code> to <code>"summarized"</code>. The tool then shows a short summary of the reasoning. The bill still counts all thinking tokens.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">H</div>
-        <div class="az-title">The 2 A.M. Incident</div>
-        <div class="az-chip">Opus 5 · Max</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>A production outage takes the API down for eleven minutes. This is a one-shot, high-stakes situation — Owen needs the deepest possible root-cause analysis from partial logs, on the first attempt, before the postmortem call in the morning. He runs Opus 5 at <code>max</code> effort: no constraint on token spending, deepest reasoning available on this tier.</p>
-        <p>It's exactly the situation Tab 04 describes as the case for maximum effort: high stakes, no chance to iterate, cost is not the deciding factor.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">H</div><div class="az-title">The 2 A.M. Outage</div><div class="az-chip">Opus 5.6 · Max</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>The service is down and there is one chance to get the report right. Owen uses <code>max</code> effort and a very large <code>max_tokens</code>. He still checks every claim against the logs.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">I</div>
-        <div class="az-title">The Enterprise Contract Review</div>
-        <div class="az-chip">Fable 5</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>A large customer sends Cinder Labs a 400-page vendor security and compliance packet ahead of a deal, spanning multiple linked documents. This is squarely a "highest available capability" job: extremely long context, high-stakes reading comprehension, and a genuine need to cross-reference clauses hundreds of pages apart. Owen reaches for Fable 5, whose 1M-token context window and always-on adaptive thinking are built exactly for long-running, high-depth work like this.</p>
-        <p>He budgets for it accordingly — at $10 / $50 per million tokens, this is Cinder Labs' most expensive single call of the month, reserved deliberately for the one task in their whole pipeline that actually needs it.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">I</div><div class="az-title">The Giant Contract Pack</div><div class="az-chip">Fable 5.2</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>A customer sends 400 pages of security rules. The answers depend on clauses far apart. Owen tries Opus first, finds gaps, then uses Fable 5.2.</p><p>About 250,000 input tokens and 10,000 output cost roughly <strong>$2.40</strong>. A lawyer still reviews the result.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">J</div>
-        <div class="az-title">Doing the Cost Math</div>
-        <div class="az-chip">Budgeting</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>At month's end, Owen compares the mixed pipeline against the old "everything on Sonnet at default effort" approach:</p>
-        <ul>
-          <li>Ticket classification moved to Haiku: <strong>~68% cheaper</strong> on that workload alone</li>
-          <li>Routine PR review stayed on Sonnet: no change</li>
-          <li>Hard PR review moved to Opus at xhigh, but only for the ~8/day that actually need it: a net increase, but a small one, against a real quality gain</li>
-          <li>Fable 5 used exactly once, for the contract review: a large single line-item, but far cheaper than the alternative of a lawyer's afternoon</li>
-        </ul>
-        <p>Total bill: down overall, with the most expensive dollars now spent only where they demonstrably mattered.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">J</div><div class="az-title">The Monthly Bill</div><div class="az-chip">Budgeting</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>Sorting got far cheaper. Normal reviews stayed the same. Hard reviews cost a bit more but now catch real bugs. Total spend went down.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">K</div>
-        <div class="az-title">Tuning Effort Down Over Time</div>
-        <div class="az-chip">Medium → Low</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>Three months in, Owen has enough evaluation data on the ticket-reply drafting step (Sonnet 5 at <code>medium</code> effort) to know quality holds even at <code>low</code>. He steps it down, watches the evals for a week to confirm nothing regresses, and banks the further savings. This is the "start capability-appropriate, then optimize" loop Anthropic recommends: never guess at the cheaper setting, measure it first.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">K</div><div class="az-title">Tune Down Slowly</div><div class="az-chip">Medium → Low</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>After three months Owen tests reply drafting at <code>low</code>. Quality holds on his test set, so he switches and watches for a week. Measure first, then save.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">L</div>
-        <div class="az-title">Thinking Between Tool Calls</div>
-        <div class="az-chip">Interleaved Thinking</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>The Opus-powered PR reviewer doesn't just read a diff once — it calls tools: fetching related files, running the test suite, checking git blame on suspicious lines. Because thinking interleaves automatically with tool use, Claude pauses to reason after each tool result comes back, deciding whether it's learned enough or needs to look further, without Owen writing any special orchestration logic for it.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">L</div><div class="az-title">Thinking Between Tools</div><div class="az-chip">Tool Use</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>The reviewer opens files, runs tests and reads history. Between steps the model can think about what it saw. Owen writes no extra code for that. He does limit what the tools may touch.</p></div></div>
     </div>
-
     <div class="az-item">
-      <div class="az-head" onclick="toggleAZ(this)">
-        <div class="az-letter">M</div>
-        <div class="az-title">What Shipped</div>
-        <div class="az-chip">Wrap-Up</div>
-        <div class="az-arrow">▾</div>
-      </div>
-      <div class="az-body"><div class="az-body-inner">
-        <p>Cinder Labs' final pipeline: Haiku 4.5 for classification and simple replies, Sonnet 5 at tuned medium/low effort for everyday drafting and routine review, Opus 5 at xhigh or max for hard reviews and incidents, and Fable 5 kept in reserve for the rare, genuinely frontier-scale document. No single model does everything — and that was always the point.</p>
-      </div></div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-letter">M</div><div class="az-title">What Shipped</div><div class="az-chip">Wrap-Up</div><div class="az-arrow">▾</div></div>
+      <div class="az-body"><div class="az-body-inner"><p>Haiku sorts. Sonnet drafts and does normal reviews. Opus takes hard reviews and outages. Fable waits for the rare giant problem. A backup model is set for each step.</p></div></div>
     </div>
-
   </div>
 </section>
 
-<!-- ═══════════════════════ TAB 06: FIELD NOTES ═══════════════════════ -->
 <section class="tab-panel" id="tab-field">
-  <div class="section-hdr">
-    <div class="sec-num">06</div>
-    <div class="section-hdr-text">
-      <h2>Field Notes</h2>
-      <p>The cheat sheet, the mistakes people actually make, and the honest limitations.</p>
-    </div>
-  </div>
-
+  <div class="section-hdr"><div class="sec-num">06</div><div class="section-hdr-text"><h2>Field Notes</h2><p>Cheat sheet, common mistakes and honest limits.</p></div></div>
   <h3 class="ruled">The One-Minute Cheat Sheet</h3>
   <div class="cheat-grid">
-    <div class="card">
-      <h3>Choosing a model</h3>
-      <ul>
-        <li>Default to Sonnet 5 unless you have a specific reason not to</li>
-        <li>Drop to Haiku 4.5 for anything high-volume or latency-critical</li>
-        <li>Escalate to Opus 5 only when you've seen Sonnet fall short</li>
-        <li>Reserve Fable 5 for long-running agents or the hardest reasoning</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Choosing effort</h3>
-      <ul>
-        <li>Leave it at <code>high</code> (the default) until you have evals</li>
-        <li>Step down to <code>medium</code>/<code>low</code> for cost, not by guessing</li>
-        <li>Step up to <code>xhigh</code>/<code>max</code> for genuinely hard, high-stakes work</li>
-        <li>Hold effort constant within a cached conversation</li>
-      </ul>
-    </div>
+    <div class="card"><h3>Choosing a model</h3><ul><li>Start on Opus 5.6 while you design</li><li>Test Sonnet 5.6 to cut cost</li><li>Use Haiku 5.5 for high volume</li><li>Keep Fable 5.2 for proven hard cases</li></ul></div>
+    <div class="card"><h3>Choosing effort</h3><ul><li>Set it yourself; do not rely on defaults</li><li>Start at <code>medium</code> (Fable: <code>high</code>)</li><li>Raise or lower only after testing</li><li>Leave room in <code>max_tokens</code></li></ul></div>
   </div>
-
   <h3 class="ruled">Mistakes Worth Avoiding</h3>
-  <div class="mistake">
-    <h4>Assuming lower effort always means a shorter answer</h4>
-    <p>Effort mainly controls how much Claude thinks, not the length of its visible reply. If you need concise output, ask for it directly — don't rely on effort as a length dial.</p>
-  </div>
-  <div class="mistake">
-    <h4>Changing effort mid-conversation without expecting a cache reset</h4>
-    <p>Effort is rendered into the prompt itself. Change it between turns and you lose your prompt-cache savings on that conversation. Pick a level per workload and hold it steady; steer individual turns with wording instead.</p>
-  </div>
-  <div class="mistake">
-    <h4>Reaching for the biggest model as a first move</h4>
-    <p>Fable 5 at max effort will handle a simple FAQ reply beautifully — and bill you fifty times what Haiku 4.5 would have, for a task that needed none of that depth. Match the model to the job, not to what feels safest.</p>
-  </div>
-  <div class="mistake">
-    <h4>Treating a model name as a permanent, evolving thing</h4>
-    <p>A pinned model ID like <code>claude-sonnet-5</code> or a dated ID doesn't change behavior under you — Anthropic ships behavior changes as new, separately named models. If something in production feels different, check whether you're actually pointed at a new release.</p>
-  </div>
-
-  <h3 class="ruled">Honest Limitations</h3>
-  <p>None of this guide's advice survives contact with your own workload untested. Anthropic's own documentation says it plainly: build an evaluation set specific to your task, and test model and effort choices against it, before trusting any general guidance — including this one. Benchmarks move, pricing changes, and "the right model" for a task today may not be the right one after the next release.</p>
-  <p>It's also worth remembering what pretraining does <em>not</em> give a model: a live connection to the world. Every model here has a knowledge cutoff, and none of them know what happened after it without a tool call, a search, or a document you provide. Bigger and more expensive doesn't fix that — only retrieval and tools do.</p>
-
+  <div class="mistake"><h4>Using a retired model ID</h4><p>The call simply fails. Search your code for old IDs and check the deprecation page.</p></div>
+  <div class="mistake"><h4>Reading only the first content block</h4><p>It may be thinking, not text. Loop and pick the text blocks.</p></div>
+  <div class="mistake"><h4>Expecting low effort to mean short answers</h4><p>If you want it short, say so in the prompt.</p></div>
+  <div class="mistake"><h4>Grabbing the biggest model first</h4><p>A simple FAQ does not need Fable. You pay far more for no real gain.</p></div>
+  <h3 class="ruled">Honest Limits</h3>
+  <p>No guide replaces testing on your own tasks. Make a small set of real examples with known good answers. Run each model on it.</p>
+  <p>Models do not know recent events without search or documents. All models can state wrong things with confidence. Prices and names change fast, so check the official pages.</p>
 </section>
 
 </div>
 
-<footer>
-  The Foundry · AI Learning Series · Guide 26 · Sources: platform.claude.com/docs (Models overview, Choosing a model, Effort, Thinking, Steering thinking, Introducing Fable 5 &amp; Mythos 5), anthropic.com/responsible-scaling-policy · Verified July 2026 · Pricing and model availability change — confirm current figures before budgeting.
-</footer>
+<footer>The Foundry · AI Learning Series · Guide 26 · Sources: platform.claude.com/docs (Models overview, Effort, Adaptive thinking, Pricing, Model deprecations), anthropic.com/news/fable-mythos-access, anthropic.com/constitution · Checked December 2026. Prices and models change, so confirm before budgeting.</footer>
 
 <script>
 function switchTab(id, btn){
